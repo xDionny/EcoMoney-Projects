@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String           @id @default(cuid())
+  email                String           @unique
+  passwordHash         String
+  fullName             String
+  role                 String           @default("INVESTOR")
+  status               String           @default("ACTIVE")
+  residencyCountryCode String?
+  preferredCurrency    String?          @default("USD")
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  investorProfile      InvestorProfile?
+  companyProfiles      CompanyProfile[] @relation("CompanyOwners")
+  wallet               Wallet?
+  portfolios           Portfolio[]
+  sessions             Session[]
+  documents            Document[]
+}
+
+model InvestorProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  riskLevel           String   @default("PENDIENTE")
+  investingExperience String   @default("PENDIENTE")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CompanyProfile {
+  id                  String   @id @default(cuid())
+  ownerUserId         String
+  legalName           String
+  commercialName      String?
+  taxId               String?
+  sector              String?
+  companySize         String?
+  fundingNeedAmount   Float?
+  fundingNeedCurrency String?
+  description         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  owner        User          @relation("CompanyOwners", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  applications Application[]
+  documents    Document[]
+}
+
+model Application {
+  id                String   @id @default(cuid())
+  companyProfileId  String
+  requestedType     String
+  requestedCurrency String
+  targetAmount      Float
+  status            String   @default("DRAFT")
+  notes             String?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  companyProfile CompanyProfile @relation(fields: [companyProfileId], references: [id], onDelete: Cascade)
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balances Balance[]
+}
+
+model Balance {
+  id              String   @id @default(cuid())
+  walletId        String
+  currency        String
+  availableAmount Float    @default(0)
+  blockedAmount   Float    @default(0)
+  updatedAt       DateTime @updatedAt
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@unique([walletId, currency])
+}
+
+model Portfolio {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  baseCurrency String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model Document {
+  id               String   @id @default(cuid())
+  userId           String?
+  companyProfileId String?
+  documentType     String
+  storageUrl       String
+  status           String
+  uploadedAt       DateTime @default(now())
+
+  user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyProfile CompanyProfile? @relation(fields: [companyProfileId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

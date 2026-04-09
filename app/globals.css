@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 228 33% 98%;
+  --foreground: 232 27% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 232 27% 16%;
+  --primary: 248 74% 61%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 225 34% 96%;
+  --secondary-foreground: 232 27% 16%;
+  --muted: 228 24% 95%;
+  --muted-foreground: 232 13% 43%;
+  --accent: 258 86% 70%;
+  --accent-foreground: 0 0% 100%;
+  --border: 225 23% 91%;
+  --input: 225 23% 91%;
+  --ring: 248 74% 61%;
+  --radius: 1rem;
+
+  --surface-soft: 225 50% 99%;
+  --surface-elevated: 0 0% 100%;
+  --success: 145 63% 42%;
+  --danger: 0 80% 60%;
+
+  --shadow-soft: 0 8px 30px rgba(81, 95, 160, 0.06);
+  --shadow-card: 0 10px 24px rgba(90, 106, 180, 0.08);
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-manrope), Inter, system-ui, sans-serif;
+}
+
+.hapi-shell {
+  @apply rounded-[24px] border bg-white;
+  box-shadow: var(--shadow-soft);
+}
+
+.hapi-card {
+  @apply rounded-3xl border bg-white;
+  box-shadow: var(--shadow-card);
+}
+
+.hapi-hover {
+  @apply transition-all duration-300 ease-out;
+}
+
+.hapi-hover:hover {
+  transform: translateY(-2px);
+}
+
+.text-gradient {
+  background: linear-gradient(110deg, hsl(var(--foreground)) 0%, hsl(var(--primary)) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.scroll-soft::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll-soft::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-soft::-webkit-scrollbar-thumb {
+  background: rgba(124, 134, 180, 0.2);
+  border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+  .hapi-shell {
+    @apply rounded-none border-0;
+    box-shadow: none;
+  }
+}
